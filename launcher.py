@@ -23,11 +23,11 @@ class P350Launcher(ctk.CTk):
     def __init__(self):
         super().__init__()
         self.title("P350 Launcher")
-        self.geometry("600x700")
+        self.geometry("600x650")
         
         bg_image_path = resource_path("bg.png")
         if os.path.exists(bg_image_path):
-            self.bg_image = ctk.CTkImage(Image.open(bg_image_path), size=(600, 700))
+            self.bg_image = ctk.CTkImage(Image.open(bg_image_path), size=(600, 650))
             self.bg_label = ctk.CTkLabel(self, image=self.bg_image, text="")
             self.bg_label.place(x=0, y=0, relwidth=1, relheight=1)
         
@@ -73,75 +73,17 @@ class P350Launcher(ctk.CTk):
         btn_frame = ctk.CTkFrame(self.main_frame, fg_color="transparent")
         btn_frame.pack(pady=20)
         
-        self.skin_btn = ctk.CTkButton(btn_frame, text="🎨 اسکین", font=("Arial", 13, "bold"), 
-                                      width=100, fg_color="#3a7ebf", hover_color="#2b5f8f", command=self.open_skin_dialog)
-        self.skin_btn.pack(side="left", padx=5)
+        self.skin_btn = ctk.CTkButton(btn_frame, text="🎨 تغییر اسکین", font=("Arial", 14, "bold"), 
+                                      width=120, fg_color="#3a7ebf", hover_color="#2b5f8f", command=self.open_skin_dialog)
+        self.skin_btn.pack(side="left", padx=10)
 
-        # دکمه جدید: نصب ماد
-        self.mod_btn = ctk.CTkButton(btn_frame, text="🔧 نصب ماد", font=("Arial", 13, "bold"), 
-                                     width=100, fg_color="#b37e00", hover_color="#8a6100", command=self.open_mod_dialog)
-        self.mod_btn.pack(side="left", padx=5)
-
-        self.play_button = ctk.CTkButton(btn_frame, text="▶ بازی", font=("Arial", 16, "bold"), 
-                                         height=50, width=100, fg_color="#2FA572", hover_color="#1E7A4E", command=self.start_game_thread)
-        self.play_button.pack(side="left", padx=5)
+        self.play_button = ctk.CTkButton(btn_frame, text="▶ شروع بازی", font=("Arial", 16, "bold"), 
+                                         height=50, width=120, fg_color="#2FA572", hover_color="#1E7A4E", command=self.start_game_thread)
+        self.play_button.pack(side="left", padx=10)
         
         # --- وضعیت ---
         self.status_label = ctk.CTkLabel(self.main_frame, text="آماده", text_color="lightgray")
         self.status_label.pack(pady=(0, 20))
-
-    def open_mod_dialog(self):
-        version = self.version_combo.get()
-        if not version or version == "در حال دریافت...":
-            messagebox.showwarning("خطا", "لطفاً ابتدا یک نسخه را انتخاب کنید.")
-            return
-
-        # یک پنجره کوچک برای انتخاب نوع ماد لودر
-        mod_dialog = ctk.CTkToplevel(self)
-        mod_dialog.title("نصب ماد لودر")
-        mod_dialog.geometry("400x300")
-        mod_dialog.attributes("-topmost", True) # همیشه روی بقیه پنجره‌ها باشه
-
-        ctk.CTkLabel(mod_dialog, text=f"نصب ماد لودر برای نسخه {version}", font=("Arial", 14, "bold")).pack(pady=20)
-        ctk.CTkLabel(mod_dialog, text="لطفاً نوع ماد لودر را انتخاب کنید:", font=("Arial", 12)).pack(pady=5)
-
-        loader_var = ctk.StringVar(value="fabric")
-        
-        # دکمه‌های رادیویی برای انتخاب لودر
-        ctk.CTkRadioButton(mod_dialog, text="Fabric", variable=loader_var, value="fabric").pack(pady=5)
-        ctk.CTkRadioButton(mod_dialog, text="Forge", variable=loader_var, value="forge").pack(pady=5)
-        ctk.CTkRadioButton(mod_dialog, text="NeoForge", variable=loader_var, value="neoforge").pack(pady=5)
-
-        def install_selected_loader():
-            loader_id = loader_var.get()
-            mod_dialog.destroy() # بستن پنجره انتخاب
-            self.status_label.configure(text=f"در حال نصب {loader_id} برای {version}...")
-            
-            # اجرای نصب در یک ترد جداگانه تا رابط کاربری هنگ نکند
-            threading.Thread(target=self.install_mod_loader, args=(version, loader_id), daemon=True).start()
-
-        ctk.CTkButton(mod_dialog, text="شروع نصب", command=install_selected_loader, fg_color="#2FA572").pack(pady=20)
-
-    def install_mod_loader(self, version, loader_id):
-        try:
-            # دریافت لودر از کتابخانه و نصب آن
-            loader = minecraft_launcher_lib.mod_loader.get_mod_loader(loader_id)
-            loader.install(version, self.minecraft_dir)
-            
-            # بعد از نصب موفق، پوشه mods را هم بساز (اگر نبود)
-            mods_dir = os.path.join(self.minecraft_dir, "mods")
-            if not os.path.exists(mods_dir):
-                os.makedirs(mods_dir)
-                
-            messagebox.showinfo("موفقیت", f"{loader_id} برای نسخه {version} نصب شد!\n\nحالا می‌توانید فایل‌های .jar مادها را در پوشه mods قرار دهید.")
-            self.status_label.configure(text=f"{loader_id} نصب شد.")
-            
-            # بعد از نصب، لیست نسخه‌ها را دوباره لود کن تا نسخه جدید (مثل fabric-loader-...) نمایش داده شود
-            self.load_versions()
-            
-        except Exception as e:
-            messagebox.showerror("خطا در نصب", f"مشکلی پیش آمد:\n{e}")
-            self.status_label.configure(text="خطا در نصب ماد لودر")
 
     def open_skin_dialog(self):
         username = self.account_combo.get()
@@ -165,13 +107,12 @@ class P350Launcher(ctk.CTk):
             dest_path = os.path.join(local_skin_dir, f"{username}.png")
             shutil.copy2(skin_path, dest_path)
             
-            messagebox.showinfo("موفقیت", f"اسکین برای اکانت {username} ذخیره شد!\n\nنکته: برای دیدن اسکین، مود CustomSkinLoader را نصب کنید و با F5 چک کنید.")
-            self.status_label.configure(text=f"اسکین {username} به‌روزرسانی شد.")
+            messagebox.showinfo("موفقیت", f"اسکین برای اکانت {username} ذخیره شد!\n\nحالا وارد بازی شوید و کلید F5 را بزنید تا اسکین خود را ببینید.")
+            self.status_label.configure(text=f"اسکین {username} ذخیره شد.")
             
         except Exception as e:
             messagebox.showerror("خطا", f"مشکلی در ذخیره اسکین پیش آمد:\n{e}")
 
-    # ... بقیه توابع (load_accounts, save_accounts, load_settings, save_settings, add_account_dialog, load_versions, start_game_thread, launch_game) دقیقاً مثل قبل هستند ...
     def load_accounts(self):
         if os.path.exists(self.accounts_file):
             with open(self.accounts_file, "r") as f:
@@ -202,29 +143,24 @@ class P350Launcher(ctk.CTk):
                 self.save_accounts()
                 self.account_combo.configure(values=self.accounts)
                 self.account_combo.set(new_name)
+                
                 self.settings["last_account"] = new_name
                 self.save_settings()
+                
                 messagebox.showinfo("موفقیت", f"اکانت {new_name} ساخته شد!")
             else:
                 messagebox.showwarning("توجه", "این نام قبلا ساخته شده است.")
 
     def load_versions(self):
         try:
-            # دریافت نسخه‌های نصب شده (شامل نسخه‌های ماد لودر شده)
-            installed_versions = minecraft_launcher_lib.utils.get_installed_versions(self.minecraft_dir)
-            version_ids = [v["id"] for v in installed_versions]
-            
-            # اگر هیچ نسخه‌ای نصب نبود، لیست آنلاین را بگیر
-            if not version_ids:
-                versions = minecraft_launcher_lib.utils.get_version_list()
-                version_ids = [v["id"] for v in versions if v["type"] == "release"]
-                
+            versions = minecraft_launcher_lib.utils.get_version_list()
+            version_ids = [v["id"] for v in versions if v["type"] == "release"]
             self.version_combo.configure(values=version_ids)
             
             last_version = self.settings.get("last_version")
             if last_version and last_version in version_ids:
                 self.version_combo.set(last_version)
-            elif version_ids:
+            else:
                 self.version_combo.set(version_ids[0]) 
         except Exception as e:
             self.status_label.configure(text=f"خطا در دریافت نسخه‌ها: {e}")
@@ -241,26 +177,23 @@ class P350Launcher(ctk.CTk):
         self.settings["last_version"] = selected_version
         self.save_settings()
             
-        self.play_button.configure(state="disabled", text="...")
+        self.play_button.configure(state="disabled", text="در حال آماده‌سازی...")
         threading.Thread(target=self.launch_game, args=(selected_account, selected_version), daemon=True).start()
 
     def launch_game(self, username, version):
-        self.status_label.configure(text=f"در حال بررسی {version}...")
+        self.status_label.configure(text=f"در حال بررسی نسخه {version}...")
         try:
-            # اگر نسخه از قبل نصب نشده باشد (مثلاً نسخه vanilla)، نصبش می‌کند
-            # اگر نسخه ماد لودر شده باشد، این تابع سریع رد می‌شود
             minecraft_launcher_lib.install.install_minecraft_version(version, self.minecraft_dir)
-            
-            self.status_label.configure(text="در حال اجرا...")
+            self.status_label.configure(text="دانلود/بررسی کامل شد. در حال اجرا...")
             options = {"username": username, "uuid": "", "token": "0"}
             command = minecraft_launcher_lib.command.get_minecraft_command(version, self.minecraft_dir, options)
             subprocess.Popen(command, cwd=self.minecraft_dir)
-            self.status_label.configure(text=f"بازی با {username} اجرا شد!")
+            self.status_label.configure(text=f"بازی با اکانت {username} اجرا شد!")
         except Exception as e:
             messagebox.showerror("خطا در اجرا", f"مشکلی پیش آمد:\n{e}")
             self.status_label.configure(text="خطا در اجرا")
         finally:
-            self.play_button.configure(state="normal", text="▶ بازی")
+            self.play_button.configure(state="normal", text="▶ شروع بازی")
 
 if __name__ == "__main__":
     app = P350Launcher()
